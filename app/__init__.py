@@ -1,7 +1,3 @@
-"""DOK Community Association platform — application factory.
-
-Designed & Developed by Koayloay Nhial Phala.
-"""
 import gzip
 import logging
 import os
@@ -39,6 +35,18 @@ def create_app(overrides=None):
             from . import seed
             seed.seed(conn)
             seed.apply_updates(conn)
+        admin_email = os.environ.get("DOK_ADMIN_EMAIL", "").strip().lower()
+        admin_pw = os.environ.get("DOK_ADMIN_PASSWORD", "")
+        if admin_email and admin_pw:
+            existing = conn.execute(
+                "SELECT id FROM users WHERE email=?", (admin_email,)).fetchone()
+            if not existing:
+                conn.execute(
+                    "INSERT INTO users(name, email, password_hash, role, active) VALUES (?, ?, ?, 'admin', 1)",
+                    ("Administrator", admin_email,
+                     security.hash_password(admin_pw)),
+                )
+                conn.commit()
         conn.close()
 
     app.teardown_appcontext(dbm.close_db)
@@ -58,8 +66,10 @@ def create_app(overrides=None):
 
 def _logging(app):
     log_dir = app.config["LOG_DIR"]
-    h = RotatingFileHandler(os.path.join(log_dir, "app.log"), maxBytes=2_000_000, backupCount=5, encoding="utf-8")
-    h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    h = RotatingFileHandler(os.path.join(
+        log_dir, "app.log"), maxBytes=2_000_000, backupCount=5, encoding="utf-8")
+    h.setFormatter(logging.Formatter(
+        "%(asctime)s %(levelname)s %(name)s: %(message)s"))
     h.setLevel(logging.INFO)
     app.logger.addHandler(h)
     app.logger.setLevel(logging.INFO)
@@ -67,9 +77,11 @@ def _logging(app):
     if dsn:  # optional external error monitoring
         try:
             import sentry_sdk  # type: ignore
-            sentry_sdk.init(dsn=dsn, traces_sample_rate=0.0, send_default_pii=False)
+            sentry_sdk.init(dsn=dsn, traces_sample_rate=0.0,
+                            send_default_pii=False)
         except ImportError:
-            app.logger.warning("DOK_SENTRY_DSN set but sentry-sdk is not installed")
+            app.logger.warning(
+                "DOK_SENTRY_DSN set but sentry-sdk is not installed")
 
 
 def _before():
@@ -82,7 +94,8 @@ def _before():
     # Maintenance mode: public visitors get a 503; administrators keep working.
     if (not request.path.startswith(("/admin", "/healthz", "/api/admin"))
             and g.user is None and dbm.get_setting("maintenance_mode") == "1"):
-        resp = render_template("maintenance.html"), 503, {"Retry-After": "3600"}
+        resp = render_template("maintenance.html"), 503, {
+            "Retry-After": "3600"}
         return resp
     return None
 
@@ -98,8 +111,8 @@ def _after(resp):
                 and "gzip" in request.headers.get("Accept-Encoding", "")
                 and "Content-Encoding" not in resp.headers
                 and resp.mimetype in ("text/html", "text/css", "application/javascript", "text/javascript",
-                                    "application/json", "application/xml", "text/plain", "image/svg+xml",
-                                    "application/manifest+json")):
+                                      "application/json", "application/xml", "text/plain", "image/svg+xml",
+                                      "application/manifest+json")):
             data = resp.get_data()
             if len(data) > 600:
                 resp.set_data(gzip.compress(data, 6))
@@ -143,7 +156,7 @@ def _filters(app):
             header_nav=content.nav("header"), footer_nav=content.nav("footer"), banner=content.active_banner(),
             footer_projects=content.projects()[:4],
             legal_pages=[p for p in ("privacy-policy", "terms-and-conditions", "cookie-policy",
-                                    "media-and-photography-policy", "contact-and-data-protection")],
+                                     "media-and-photography-policy", "contact-and-data-protection")],
             developer_name=DEVELOPER_NAME, developer_credit=DEVELOPER_CREDIT,
             developer_href=dev_url or url_for("public.credits"), developer_external=bool(dev_url),
             current_user=g.get("user"), app_version=__version__, now_year=lambda: __import__("datetime").date.today().year,
@@ -170,30 +183,31 @@ def _errors(app):
         if wants_json():
             return jsonify(error="Forbidden"), 403
         return render_template("errors/error.html", code=403, heading="Access denied",
-                            message="You do not have permission to view this page.", meta=_err_meta("Access denied")), 403
+                               message="You do not have permission to view this page.", meta=_err_meta("Access denied")), 403
 
     @app.errorhandler(400)
     def e400(e):
         if wants_json():
             return jsonify(error=getattr(e, "description", "Bad request")), 400
         return render_template("errors/error.html", code=400, heading="Request could not be completed",
-                            message=getattr(e, "description", "Bad request"), meta=_err_meta("Bad request")), 400
+                               message=getattr(e, "description", "Bad request"), meta=_err_meta("Bad request")), 400
 
     @app.errorhandler(413)
     def e413(_e):
         return render_template("errors/error.html", code=413, heading="File too large",
-                            message="The file you uploaded is larger than the allowed size.", meta=_err_meta("File too large")), 413
+                               message="The file you uploaded is larger than the allowed size.", meta=_err_meta("File too large")), 413
 
     @app.errorhandler(500)
     def e500(e):
         g.no_track = True
         err = getattr(e, "original_exception", e)
-        app.logger.error("Unhandled error on %s %s", request.method, request.path, exc_info=err)
+        app.logger.error("Unhandled error on %s %s",
+                         request.method, request.path, exc_info=err)
         try:
             conn = dbm.connect(app.config["DB_PATH"])
             conn.execute("INSERT INTO error_events(method,path,error,trace) VALUES (?,?,?,?)",
-                        (request.method, request.path[:300], f"{type(err).__name__}: {err}"[:500],
-                        "".join(traceback.format_exception(type(err), err, err.__traceback__))[-4000:]))
+                         (request.method, request.path[:300], f"{type(err).__name__}: {err}"[:500],
+                          "".join(traceback.format_exception(type(err), err, err.__traceback__))[-4000:]))
             conn.commit()
             conn.close()
         except Exception:
