@@ -1,0 +1,14 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Sign in{% endblock %}
+{% block login %}
+<form class="login-card" method="post" autocomplete="on">
+  {% if S.img_logo %}<img src="{{ media_url(S.img_logo) }}" alt="" width="72" height="72" />{% endif %}
+  <h1>{{ S.site_short_name }}</h1><p>Administrator sign in</p>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  <label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="username" autofocus />
+  <label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password" />
+  <button type="submit" class="btn primary">Sign in</button>
+  <a class="muted-link" href="{{ url_for('admin.forgot_password') }}">Forgot your password?</a>
+  <small>Authorised administrators only. Sign-in attempts are logged.</small>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, paginate %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+<section class="section search-page"><div class="container-sm">
+  <h1>{% if q %}Search results{% else %}Search the website{% endif %}</h1>
+  <form action="{{ url_for('public.search_page') }}" method="get" role="search" class="search-form search-form-page">
+    <label for="q" class="sr-only">Search</label>
+    <i class="fa-solid fa-magnifying-glass search-form-icon" aria-hidden="true"></i>
+    <input id="q" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Search news, events, projects, leaders, photos…" autofocus />
+    {% if kind %}<input type="hidden" name="type" value="{{ kind }}" />{% endif %}
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  {% if q %}
+  <p class="result-count" role="status">{{ res.total }} result{{ '' if res.total == 1 else 's' }} for <strong>“{{ q }}”</strong>{% if kind %} in {{ kinds[kind] }}{% endif %}</p>
+  <div class="gallery-filters search-filters" role="navigation" aria-label="Filter results by category">
+    <a class="gallery-filter-btn {{ 'active' if not kind }}" href="{{ url_for('public.search_page', q=q) }}">All ({{ res.counts.values()|sum }})</a>
+    {% for k, label in kinds.items() if res.counts.get(k) %}<a class="gallery-filter-btn {{ 'active' if kind == k }}" href="{{ url_for('public.search_page', q=q, type=k) }}">{{ label }} ({{ res.counts[k] }})</a>{% endfor %}
+  </div>
+  {% if res.results %}
+  <ol class="search-results">
+    {% for r in res.results %}
+    <li class="search-result">
+      {% if r.image and r.kind in ('news','event','photo','video','leader','elder','project','football') %}<a href="{{ r.url }}" class="search-thumb" tabindex="-1" aria-hidden="true">{{ picture(r.image, '', sizes='90px') }}</a>{% endif %}
+      <div><span class="chip">{{ r.kind_label }}</span>{% if r.date %} <time class="result-date">{{ r.date }}</time>{% endif %}
+        <h2><a href="{{ r.url }}">{{ r.title }}</a></h2><p>{{ r.snippet }}</p></div>
+    </li>
+    {% endfor %}
+  </ol>
+  {{ paginate(pager, 'public.search_page', {'q': q, 'type': kind} if kind else {'q': q}) }}
+  {% else %}
+  <div class="empty-state"><i class="fa-regular fa-face-frown" aria-hidden="true"></i><h2>Nothing found for “{{ q }}”</h2>
+    <p>Try a different spelling, fewer words, or a more general term such as <em>football</em>, <em>library</em>, <em>leadership</em> or <em>events</em>.</p>
+    <p>You can also <a href="/news">browse the news</a>, <a href="/events">see events</a> or <a href="/#contact">contact us</a>.</p></div>
+  {% endif %}
+  {% else %}
+  <p class="lead">Find community news, events, announcements, projects, leaders, football updates, photographs and videos.</p>
+  <p>Popular searches: {% for t in ['football','library','leadership','events','gallery'] %}<a class="chip" href="{{ url_for('public.search_page', q=t) }}">{{ t }}</a> {% endfor %}</p>
+  {% endif %}
+</div></section>
+{% endblock %}

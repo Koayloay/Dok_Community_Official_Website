@@ -1,0 +1,14 @@
+{% extends 'admin/layout.html' %}
+{% block title %}SEO: {{ label }}{% endblock %}
+{% block body %}
+<form method="post" enctype="multipart/form-data" class="card form narrow">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  <div class="field"><label for="title">Page title <span class="opt">(aim for under 60 characters)</span></label><input id="title" name="title" value="{{ ov.get('title','') }}" maxlength="120" data-count="60" /></div>
+  <div class="field"><label for="description">Meta description <span class="opt">(aim for 120–160 characters)</span></label><textarea id="description" name="description" rows="3" maxlength="320" data-count="160">{{ ov.get('description','') }}</textarea></div>
+  <div class="field"><label for="og">Social sharing image <span class="opt">(1200×630 works best)</span></label>
+    {% if ov.get('og_image') %}<div class="current-img">{{ picture(ov.og_image, '', sizes='160px', width=160, height=110) }}<label class="check"><input type="checkbox" name="og_image__remove" value="1" /> Remove</label></div>{% endif %}
+    <input id="og" type="file" name="og_image__file" accept="image/jpeg,image/png,image/webp" /></div>
+  <label class="check"><input type="checkbox" name="noindex" value="1" {{ 'checked' if ov.get('noindex') }} /> Ask search engines not to index this page (also removes it from the sitemap)</label>
+  <div class="form-actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{{ url_for('admin.seo_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

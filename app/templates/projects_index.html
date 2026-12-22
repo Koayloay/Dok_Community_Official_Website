@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('What We Do', 'Our Programs & Projects', S.programs_intro) }}
+<section class="section"><div class="container"><div class="grid-3">
+  {% for p in projects %}
+  <div class="card" style="padding: 2rem">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--green-pale); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1.6rem; color: var(--green-deep)" aria-hidden="true"><i class="{{ p.icon }}"></i></div>
+    <h2 style="font-size:1.3rem;color:var(--green-deep);margin-bottom:.5rem"><a href="{{ url_for('public.project_detail', slug=p.slug) }}">{{ p.title }}</a></h2>
+    {% if p.badge %}<p style="color: var(--gold); font-weight: 700; font-size: .85rem; margin-bottom:.75rem">{{ p.badge }}</p>{% endif %}
+    <p style="font-size:.92rem;line-height:1.8">{{ p.summary }}</p>
+    <a class="card-link" href="{{ url_for('public.project_detail', slug=p.slug) }}">Read more →</a>
+  </div>{% endfor %}
+</div></div></section>
+{% endblock %}

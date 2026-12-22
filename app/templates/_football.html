@@ -1,0 +1,87 @@
+{% from '_macros.html' import news_card %}
+<div class="fb-stats fade-in">
+  <div class="fb-stat"><strong>{{ S.fb_stat1_num }}</strong><span>{{ S.fb_stat1_label }}</span></div>
+  <div class="fb-stat"><strong>{{ S.fb_stat2_num }}</strong><span>{{ S.fb_stat2_label }}</span></div>
+  <div class="fb-stat"><strong>{{ S.fb_stat3_num }}</strong><span>{{ S.fb_stat3_label }}</span></div>
+</div>
+<div class="fb-split fade-in">
+  <div class="fb-split-text">
+    <h3>{{ S.fb_split_title }}</h3>
+    <p>{{ S.fb_split_p1 }}</p>
+    <p>{{ S.fb_split_p2 }}</p>
+  </div>
+  <div class="fb-split-img">{{ picture(S.img_fb_split, 'DOK Community football team lined up before a match', sizes='(max-width: 900px) 100vw, 560px') }}</div>
+</div>
+
+{% if updates %}
+<div class="section-header centered fade-in" style="margin-top: 3rem">
+  <span class="section-eyebrow">Latest from the Club</span>
+  <h3 class="section-title">Football updates</h3>
+  <div class="divider centered"></div>
+</div>
+<div class="grid-3 fb-updates">
+  {% for f in updates %}
+  <article class="card news-card">
+    <a href="{{ url_for('public.football_detail', slug=f.slug) }}" class="news-card-media" tabindex="-1" aria-hidden="true">
+      {% if f.cover %}{{ picture(f.cover, '', sizes='(max-width: 700px) 100vw, 380px') }}{% else %}<span class="media-fallback"><i class="fa-solid fa-futbol"></i></span>{% endif %}
+    </a>
+    <div class="news-card-body">
+      <span class="chip">{{ f.kind }}</span>
+      <h3><a href="{{ url_for('public.football_detail', slug=f.slug) }}">{{ f.title }}</a></h3>
+      <p>{{ f.summary or excerpt(f.body, 130) }}</p>
+      <time datetime="{{ f.match_date }}">{{ fmt_date(f.match_date) }}</time>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% if show_all_link %}<p class="more-link"><a href="{{ url_for('public.football') }}">All football updates →</a></p>{% endif %}
+{% endif %}
+
+{% if pitch %}
+<div class="section-header centered fade-in" style="margin-top: 3rem">
+  <span class="section-eyebrow">The Squad</span>
+  <h3 class="section-title">Moments from the pitch</h3>
+  <div class="divider centered"></div>
+  <p class="section-subtitle">From the dugout to the final whistle — a look at the team on and off the ball.</p>
+</div>
+<div class="fb-photo-grid fade-in">
+  {% for m in pitch %}
+  <div class="fb-photo-card{{ ' fb-wide' if loop.first }}" id="media-{{ m.id }}">
+    {{ picture(m.file, m.alt or m.title, sizes=('(max-width: 900px) 100vw, 800px' if loop.first else '(max-width: 900px) 50vw, 380px'), width=m.width, height=m.height) }}
+    <span class="fb-photo-caption">{{ m.title }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-header centered fade-in" style="margin-top: 3rem">
+  <span class="section-eyebrow">Leadership on the Field</span>
+  <h3 class="section-title">Meet the Team Manager</h3>
+  <div class="divider centered"></div>
+</div>
+<div class="fb-coach-card fade-in">
+  <div class="fb-coach-photo">{{ picture(S.img_fb_coach, 'DOK Community football team manager and coach', sizes='260px') }}</div>
+  <div>
+    <span class="fb-coach-role">{{ S.fb_coach_role }}</span>
+    <h4>{{ S.fb_coach_name }}</h4>
+    <p class="section-subtitle" style="margin-top: 0.5rem">{{ S.fb_coach_bio }}</p>
+  </div>
+</div>
+
+<div class="fb-trophy fade-in">
+  <div class="fb-trophy-bg" style="background-image: linear-gradient(120deg, rgba(27, 67, 50, 0.92) 0%, rgba(27, 67, 50, 0.6) 60%, rgba(27, 67, 50, 0.92) 100%), url('{{ media_url(S.img_fb_trophy) }}');"></div>
+  <div class="fb-trophy-content">
+    <span class="section-eyebrow" style="color: var(--gold-light)">Latest Achievement</span>
+    <h3 style="color: var(--white); margin: 0.5rem 0">{{ S.fb_trophy_title }}</h3>
+    <p style="color: rgba(255, 255, 255, 0.85)">{{ S.fb_trophy_text }}</p>
+  </div>
+</div>
+
+<div class="fb-cta fade-in">
+  <h3 style="color: var(--white); margin-bottom: 0.75rem">Support the DOK Community Football Team</h3>
+  <p style="color: rgba(255, 255, 255, 0.85); max-width: 640px; margin: 0 auto 1.5rem">Kits, transport, and tournament fees all help keep the team on the pitch. Get in touch to find out how you can support our players.</p>
+  <div class="fb-cta-actions">
+    <a href="{{ href('/#contact') }}" class="btn btn-gold">Get in Touch</a>
+    <a href="{{ url_for('public.gallery') }}" class="btn btn-outline">View Full Gallery</a>
+  </div>
+</div>

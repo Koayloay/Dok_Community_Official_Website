@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header, paginate %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('Community Football', S.fb_title, S.fb_intro) }}
+<section class="section section-alt"><div class="container">
+  {% with pitch=pitch, show_all_link=False %}{% include '_football.html' %}{% endwith %}
+  {{ paginate(pager, 'public.football') }}
+</div></section>
+{% endblock %}

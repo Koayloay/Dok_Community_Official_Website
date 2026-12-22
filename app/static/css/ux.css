@@ -1,0 +1,34 @@
+/* Loading screen, offline notice and smooth page transitions. Self-hosted: no third-party code. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .22s ease both}
+::view-transition-new(root){animation:vtIn .32s ease both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0}}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main,#main,#content{animation:pageIn .45s ease both}
+body.leaving main,body.leaving #main,body.leaving #content{opacity:0;transition:opacity .18s ease}
+
+/* Full-screen loader (first visit and reloads) */
+#page-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;align-content:center;gap:1.2rem;background:#123d2b;color:#f7f3e8;transition:opacity .45s ease,visibility .45s ease}
+#page-loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#page-loader img{width:84px;height:84px;border-radius:50%;border:3px solid #d9a520;object-fit:cover;animation:pulse 1.6s ease-in-out infinite}
+#page-loader .ring{width:46px;height:46px;border-radius:50%;border:4px solid rgba(247,243,232,.25);border-top-color:#d9a520;animation:spin .9s linear infinite}
+#page-loader p{margin:0;font:600 .95rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+/* Thin progress bar while moving between pages */
+#nav-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:10001;background:linear-gradient(90deg,#d9a520,#f2c94c);box-shadow:0 0 8px rgba(217,165,32,.7);opacity:0;transition:width .6s ease,opacity .25s ease}
+#nav-progress.on{opacity:1;width:80%}
+
+/* Offline / back-online notice */
+#net-status{position:fixed;left:50%;top:5.2rem;z-index:10002;transform:translate(-50%,-250%);max-width:min(560px,calc(100vw - 2rem));display:flex;align-items:center;gap:.7rem;padding:.8rem 1.1rem;border-radius:12px;font:600 .95rem/1.35 Inter,system-ui,sans-serif;color:#fff;background:#8f1d1d;box-shadow:0 12px 32px rgba(0,0,0,.3);opacity:0;visibility:hidden;transition:transform .35s ease,opacity .35s ease,visibility .35s}
+#net-status.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+#net-status.ok{background:#1b6b3f}
+#net-status .dot{width:.7rem;height:.7rem;border-radius:50%;background:currentColor;flex:none}
+@media (prefers-reduced-motion:reduce){
+  main,#main,#content{animation:none}
+  #page-loader img,#page-loader .ring{animation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  #page-loader,#nav-progress,#net-status{transition:none}
+}

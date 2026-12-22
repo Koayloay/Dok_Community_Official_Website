@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, share %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{% if preview %}<div class="preview-bar">Preview mode — visible only to signed-in staff.</div>{% endif %}
+<article class="section article"><div class="container-sm">
+  <span class="chip">{{ item.kind }}</span><h1>{{ item.title }}</h1>
+  <p class="byline"><time datetime="{{ item.match_date }}">{{ fmt_date(item.match_date) }}</time></p>
+  {% if item.cover %}<figure class="article-cover">{{ picture(item.cover, item.cover_alt or item.title, sizes='(max-width: 800px) 100vw, 800px', eager=True) }}</figure>{% endif %}
+  {% if item.summary %}<p class="lead">{{ item.summary }}</p>{% endif %}
+  <div class="prose">{{ render_text(item.body) }}</div>{{ share(share_url, item.title) }}
+</div></article>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Database backups{% endblock %}
+{% block body %}
+<section class="card"><h2>Create a backup</h2><p>Creates a consistent, compressed copy of the database while the site stays online. The newest {{ keep }} backups are kept. Uploaded photos/videos are not inside the database backup — see the documentation for copying the <code>uploads</code> folder.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="btn primary">Create backup now</button></form></section>
+<section class="card scroll"><h2>Available backups</h2><table class="tbl"><thead><tr><th>File</th><th>Created</th><th>Size</th><th></th></tr></thead><tbody>
+{% for f in files %}<tr><td>{{ f.name }}</td><td>{{ f.when }}</td><td>{{ (f.bytes/1024)|round|int }} KB</td><td><a class="btn small" href="{{ url_for('admin.backup_download', name=f.name) }}">Download</a></td></tr>{% else %}<tr><td colspan="4" class="muted">No backups yet. Schedule automatic backups — see below.</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>Automatic backups &amp; restoring</h2>
+<p>Schedule a daily backup on the server (cron):</p><pre>0 2 * * *  cd /path/to/dok_platform &amp;&amp; ./venv/bin/python manage.py backup</pre>
+<p>To restore (run on the server, then restart the app):</p><pre>./venv/bin/python manage.py restore instance/backups/&lt;file&gt;.sqlite3.gz</pre>
+<p>A safety copy of the current database is made automatically before any restore. Full procedure: <code>docs/BACKUP_AND_RESTORE.md</code>.</p></section>
+{% endblock %}

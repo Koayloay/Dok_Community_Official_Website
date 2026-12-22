@@ -1,0 +1,29 @@
+{% extends 'admin/layout.html' %}
+{% block title %}{{ e.label }}{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <form method="get" role="search"><label class="sr-only" for="q">Search {{ e.label }}</label><input id="q" name="q" value="{{ q }}" placeholder="Search {{ e.label|lower }}…" /><button class="btn">Search</button></form>
+  <span>{% if e.get('upload') %}<a class="btn primary" href="{{ url_for('admin.media_upload') }}">+ Upload photos / videos</a>{% else %}<a class="btn primary" href="{{ url_for('admin.edit', ent=ent) }}">+ New {{ e.singular }}</a>{% endif %}</span>
+</div>
+<div class="card scroll"><table class="tbl">
+  <thead><tr>{% if image_field or ent == 'media' %}<th></th>{% endif %}{% for c, label in e.cols %}<th scope="col">{{ label }}</th>{% endfor %}<th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    {% if ent == 'media' %}<td class="thumb">{% if r.kind == 'photo' %}{{ picture(r.file, '', sizes='60px', width=60, height=60) }}{% elif r.poster %}<img src="{{ media_url(r.poster) }}" alt="" width="60" height="60" loading="lazy" />{% else %}<i class="fa-solid fa-film"></i>{% endif %}</td>
+    {% elif image_field %}<td class="thumb">{% if r[image_field] %}{{ picture(r[image_field], '', sizes='60px', width=60, height=60) }}{% endif %}</td>{% endif %}
+    {% for c, label in e.cols %}<td>
+      {% if c == 'status' %}<span class="badge {{ r.status }}">{{ r.status }}</span>
+      {% elif c in ('featured','pinned','active','visible') %}{{ '✓' if r[c] else '—' }}
+      {% elif loop.first %}<a href="{{ url_for('admin.edit', ent=ent, rid=r.id) }}"><strong>{{ r[c] }}</strong></a>
+      {% else %}{{ r[c] if r[c] is not none else '' }}{% endif %}</td>{% endfor %}
+    <td class="actions">
+      <a href="{{ url_for('admin.edit', ent=ent, rid=r.id) }}">Edit</a>
+      {% if e.url %}<a href="{{ url_for('admin.preview', ent=ent, rid=r.id) }}" target="_blank" rel="noopener">View</a>{% endif %}
+      {% if r.keys()|select('equalto','status')|list %}<form method="post" action="{{ url_for('admin.toggle', ent=ent, rid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button>{{ 'Unpublish' if r.status == 'published' else 'Publish' }}</button></form>{% endif %}
+      <form method="post" action="{{ url_for('admin.delete', ent=ent, rid=r.id) }}" data-confirm="Delete this {{ e.singular }}? This cannot be undone."><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="danger">Delete</button></form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">Nothing here yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

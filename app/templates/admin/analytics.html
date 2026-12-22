@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Analytics{% endblock %}
+{% block body %}
+{% macro bars(rows, key, label) %}{% set mx = (rows|map(attribute='c')|max) if rows else 1 %}
+<table class="tbl bars"><tbody>{% for r in rows %}<tr><td>{{ r[key]|truncate(48) }}</td><td class="bar"><span style="width:{{ (r.c / mx * 100)|round }}%"></span></td><td class="num">{{ r.c }}</td></tr>{% else %}<tr><td class="muted">No data yet.</td></tr>{% endfor %}</tbody></table>{% endmacro %}
+<div class="toolbar"><span class="muted">Anonymous, cookie-free statistics. IP addresses are never stored and Do-Not-Track is honoured. Staff visits are excluded.</span>
+<span>{% for d in (7,30,90) %}<a class="btn small {{ 'primary' if a.days == d }}" href="?days={{ d }}">{{ d }} days</a> {% endfor %}</span></div>
+<div class="tiles"><div class="tile"><strong>{{ a.views }}</strong><span>Page views</span></div><div class="tile"><strong>{{ a.visitors }}</strong><span>Unique visitor-days</span></div><div class="tile"><strong>{{ a.gallery_views }}</strong><span>Gallery page views</span></div>
+{% for g in a.gallery %}<div class="tile"><strong>{{ g.c }}</strong><span>{{ g.action|replace('_',' ') }}</span></div>{% endfor %}</div>
+<section class="card"><h2>Visits per day</h2>
+{% if a.daily %}{% set mx = a.daily|map(attribute='c')|max %}<div class="chart" role="img" aria-label="Bar chart of daily page views">{% for d in a.daily %}<div class="col" title="{{ d.day }}: {{ d.c }}"><span style="height:{{ (d.c / mx * 100)|round }}%"></span><small>{{ d.day[5:] }}</small></div>{% endfor %}</div>{% else %}<p class="muted">No visits recorded yet.</p>{% endif %}</section>
+<div class="two">
+<section class="card"><h2>Popular pages</h2>{{ bars(a.top_pages, 'path', 'Page') }}</section>
+<section class="card"><h2>Traffic sources</h2>{{ bars(a.sources, 'source', 'Source') }}</section>
+<section class="card"><h2>News article views</h2>{{ bars(a.news, 'title', 'Article') }}</section>
+<section class="card"><h2>Event views</h2>{{ bars(a.events, 'title', 'Event') }}</section>
+<section class="card"><h2>Visitor devices</h2>{{ bars(a.devices, 'device', 'Device') }}</section>
+<section class="card"><h2>Google Analytics 4</h2>{% if ga %}<p>GA4 ({{ ga }}) is configured. It loads only for visitors who accept analytics cookies; view its reports in your Google Analytics account.</p>{% else %}<p class="muted">Optional. Add a GA4 Measurement ID in Website settings → Search engines &amp; analytics.</p>{% endif %}</section>
+</div>
+{% endblock %}

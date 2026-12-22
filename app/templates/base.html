@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ meta.title }}</title>
+    {% if meta.description %}<meta name="description" content="{{ meta.description }}" />{% endif %}
+    <meta name="robots" content="{{ meta.robots }}" />
+    <meta name="author" content="{{ developer_name }}" />
+    <meta name="theme-color" content="#1b4332" />
+    {% if meta.canonical %}<link rel="canonical" href="{{ meta.canonical }}" />{% endif %}
+    {% if S.google_verification %}<meta name="google-site-verification" content="{{ S.google_verification }}" />{% endif %}
+    {% if S.bing_verification %}<meta name="msvalidate.01" content="{{ S.bing_verification }}" />{% endif %}
+    <meta property="og:site_name" content="{{ meta.site_name }}" />
+    <meta property="og:type" content="{{ meta.og_type }}" />
+    <meta property="og:title" content="{{ meta.title }}" />
+    {% if meta.description %}<meta property="og:description" content="{{ meta.description }}" />{% endif %}
+    {% if meta.canonical %}<meta property="og:url" content="{{ meta.canonical }}" />{% endif %}
+    <meta property="og:locale" content="en_UG" />
+    {% if meta.image %}<meta property="og:image" content="{{ meta.image }}" /><meta name="twitter:image" content="{{ meta.image }}" />{% endif %}
+    {% if meta.published %}<meta property="article:published_time" content="{{ meta.published }}" />{% endif %}
+    {% if meta.modified %}<meta property="article:modified_time" content="{{ meta.modified }}" />{% endif %}
+    <meta name="twitter:card" content="{{ 'summary_large_image' if meta.image else 'summary' }}" />
+    <meta name="twitter:title" content="{{ meta.title }}" />
+    {% if meta.description %}<meta name="twitter:description" content="{{ meta.description }}" />{% endif %}
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <link rel="manifest" href="{{ url_for('public.manifest') }}" />
+    <link rel="icon" type="image/png" href="{{ static_v('icons/favicon.png') }}" />
+    <link rel="apple-touch-icon" href="{{ static_v('icons/icon-192.png') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ static_v('css/site.css') }}" />
+    <link rel="stylesheet" href="{{ static_v('css/extras.css') }}" />
+    <link rel="stylesheet" href="{{ static_v('css/ux.css') }}" />
+    <noscript><style>#page-loader{display:none!important}</style></noscript>
+    {% for ld in meta.jsonld %}<script type="application/ld+json">{{ ld|safe }}</script>
+    {% endfor %}
+    {% block head %}{% endblock %}
+  </head>
+  <body data-ga4="{{ S.ga4_id }}">
+    <div id="page-loader" role="status" aria-label="Loading">
+      {% if S.img_logo %}<img src="{{ media_url(S.img_logo) }}" alt="" width="84" height="84" />{% endif %}
+      <div class="ring" aria-hidden="true"></div>
+      <p>{{ S.site_short_name }}</p>
+    </div>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <nav class="navbar" aria-label="Main navigation">
+      <div class="container">
+        <div class="nav-inner">
+          <a href="{{ href('/') }}" class="nav-logo">
+            {% if S.img_logo %}{{ picture(S.img_logo, S.site_short_name ~ ' logo', sizes='52px', eager=True, width=52, height=52) }}{% endif %}
+            <div class="nav-logo-text">
+              <strong>{{ S.site_short_name }}</strong>
+              <span>{{ S.tagline }}</span>
+            </div>
+          </a>
+          <ul class="nav-links" id="site-menu">
+            {% for item in header_nav %}
+            <li><a href="{{ href(item.url) }}" class="{{ 'nav-highlight' if item.highlight }}{{ ' active' if (item.url == request.path and not is_home) or (is_home and loop.first) }}"{% if item.url == request.path and not is_home %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+            {% endfor %}
+            <li class="nav-mobile-cta"><a href="{{ href('/#contact') }}" class="btn btn-gold">Join Us</a></li>
+          </ul>
+          <div class="nav-utility">
+            <button class="dark-mode-btn search-toggle" type="button" aria-label="Search the website" aria-expanded="false" aria-controls="searchPanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="dark-mode-btn" aria-label="Toggle dark mode" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            </button>
+            <div class="nav-cta"><a href="{{ href('/#contact') }}" class="btn btn-gold">Join Us</a></div>
+            <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+              <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="hamburger-label">Menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="search-panel" id="searchPanel" hidden>
+        <div class="container">
+          <form action="{{ url_for('public.search_page') }}" method="get" role="search" class="search-form" autocomplete="off">
+            <label for="siteSearch" class="sr-only">Search the website</label>
+            <i class="fa-solid fa-magnifying-glass search-form-icon" aria-hidden="true"></i>
+            <input id="siteSearch" name="q" type="search" placeholder="Search news, events, projects, leaders, photos…" maxlength="100" aria-autocomplete="list" aria-controls="searchSuggest" aria-expanded="false" role="combobox" />
+            <button type="submit" class="btn btn-gold">Search</button>
+          </form>
+          <ul class="search-suggest" id="searchSuggest" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </nav>
+
+    {% if banner %}
+    <div class="site-banner site-banner-{{ banner.style }}" role="region" aria-label="Notice">
+      <p>{{ banner.message }}{% if banner.link_url %} <a href="{{ banner.link_url }}">{{ banner.link_label or 'Learn more' }} →</a>{% endif %}</p>
+    </div>
+    {% endif %}
+
+    <div class="flash-wrap" aria-live="polite">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash flash-{{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+    </div>
+
+    <main id="main">
+    {% block content %}{% endblock %}
+    </main>
+
+    <footer role="contentinfo">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              {% if S.img_logo %}{{ picture(S.img_logo, S.site_short_name ~ ' logo', sizes='52px', width=52, height=52) }}{% endif %}
+              <div class="footer-logo-text"><strong>{{ S.site_short_name }}</strong><span>{{ S.tagline }}</span></div>
+            </div>
+            <p>{{ S.footer_text }}</p>
+            <div class="footer-social">
+              {% if S.facebook_url %}<a href="{{ S.facebook_url }}" aria-label="Facebook" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>{% endif %}
+              {% if S.youtube_url %}<a href="{{ S.youtube_url }}" aria-label="YouTube" rel="noopener" target="_blank"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>{% endif %}
+              {% if S.x_url %}<a href="{{ S.x_url }}" aria-label="X (Twitter)" rel="noopener" target="_blank"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>{% endif %}
+              {% if S.whatsapp_number %}<a href="https://wa.me/{{ S.whatsapp_number }}" aria-label="WhatsApp" rel="noopener" target="_blank"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>{% endif %}
+            </div>
+          </div>
+          <div class="footer-col">
+            <h5>Navigate</h5>
+            <ul class="footer-links">{% for item in footer_nav %}<li><a href="{{ href(item.url) }}">{{ item.label }}</a></li>{% endfor %}</ul>
+          </div>
+          <div class="footer-col">
+            <h5>Programs</h5>
+            <ul class="footer-links">{% for p in footer_projects %}<li><a href="{{ url_for('public.project_detail', slug=p.slug) }}">{{ p.title }}</a></li>{% endfor %}</ul>
+          </div>
+          <div class="footer-col">
+            <h5>Contact</h5>
+            <ul class="footer-links">
+              <li><a href="mailto:{{ S.contact_email }}" style="word-break: break-word; font-size: 0.8rem">{{ S.contact_email }}</a></li>
+              <li><a href="tel:{{ S.contact_phone|replace(' ', '') }}">{{ S.contact_phone }}</a></li>
+              <li><span style="color: rgba(255, 255, 255, 0.5); font-size: 0.87rem">📍 {{ S.address }}</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; {{ now_year() }} {{ S.footer_copyright }}</p>
+          <nav class="footer-legal" aria-label="Legal">
+            <a href="/privacy-policy">Privacy</a><a href="/terms-and-conditions">Terms</a><a href="/cookie-policy">Cookies</a><a href="/media-and-photography-policy">Media policy</a><a href="/contact-and-data-protection">Data protection</a><a href="{{ url_for('public.search_page') }}">Search</a><a href="/admin/login" rel="nofollow">Admin login</a>
+          </nav>
+          <p class="dev-credit">
+            {% if developer_external %}<a href="{{ developer_href }}" target="_blank" rel="noopener author">{{ developer_credit }}</a>
+            {% else %}Designed &amp; Developed by <a href="{{ developer_href }}" rel="author">{{ developer_name }}</a>{% endif %}
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <button class="scroll-top" aria-label="Back to top" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
+    </button>
+
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie preferences" hidden>
+      <p>We use essential cookies to keep this site secure. {% if S.ga4_id %}With your permission we also use Google Analytics to understand visits.{% else %}Our visit statistics are anonymous and cookie-free.{% endif %} <a href="/cookie-policy">Cookie Policy</a></p>
+      <div class="cookie-actions">
+        {% if S.ga4_id %}<button type="button" class="btn btn-gold" data-cookie="accept">Accept analytics</button><button type="button" class="btn btn-ghost" data-cookie="decline">Essential only</button>
+        {% else %}<button type="button" class="btn btn-gold" data-cookie="decline">OK</button>{% endif %}
+      </div>
+    </div>
+    <script src="{{ static_v('js/site.js') }}" defer></script>
+    <script src="{{ static_v('js/ux.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

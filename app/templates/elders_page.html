@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('Our Elders', 'Community Elders', 'The elders of our community.') }}
+<section class="section section-alt"><div class="container">{% include '_elders.html' %}</div></section>
+{% endblock %}

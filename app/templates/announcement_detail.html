@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, share %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{% if preview %}<div class="preview-bar">Preview mode — visible only to signed-in staff.</div>{% endif %}
+<article class="section article"><div class="container-sm">
+  <h1>{{ item.title }}</h1><p class="byline"><time datetime="{{ iso(item.published_at) }}">{{ fmt_date(item.published_at) }}</time></p>
+  <div class="prose">{{ render_text(item.body) }}</div>{{ share(share_url, item.title) }}
+</div></article>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Choose a new password{% endblock %}
+{% block login %}
+<form class="login-card" method="post" autocomplete="off">
+  {% if S.img_logo %}<img src="{{ media_url(S.img_logo) }}" alt="" width="72" height="72" />{% endif %}
+  {% if invalid %}
+  <h1>Link not valid</h1>
+  <p>This reset link has expired or was already used. Please request a new one.</p>
+  <a class="btn primary" href="{{ url_for('admin.forgot_password') }}">Request a new link</a>
+  {% else %}
+  <h1>New password</h1><p>Choose a strong password for your administrator account.</p>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  <label for="new">New password</label><input id="new" name="new" type="password" required minlength="10" autocomplete="new-password" autofocus />
+  <small class="help">At least 10 characters, with upper and lower case letters and a number.</small>
+  <label for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" required autocomplete="new-password" />
+  <button type="submit" class="btn primary">Save new password</button>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header, paginate %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('Notice Board', 'Community Announcements', 'Official announcements for members of the Dok community.') }}
+<section class="section"><div class="container-sm">
+  {% for a in items %}
+  <article class="announce-card"><h2><a href="{{ url_for('public.announcement_detail', slug=a.slug) }}">{% if a.pinned %}<i class="fa-solid fa-thumbtack" aria-hidden="true"></i> {% endif %}{{ a.title }}</a></h2>
+    <time datetime="{{ iso(a.published_at) }}">{{ fmt_date(a.published_at) }}</time><p>{{ excerpt(a.body, 200) }}</p></article>
+  {% else %}<div class="empty-state"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><h2>No announcements yet</h2></div>{% endfor %}
+  {{ paginate(pager, 'public.announcements_index') }}
+</div></section>
+{% endblock %}

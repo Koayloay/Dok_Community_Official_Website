@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Website settings{% endblock %}
+{% block body %}
+<nav class="tabs" aria-label="Settings sections">{% for title, gid, items in groups %}<a href="#{{ gid }}">{{ title.split(' (')[0] }}</a>{% endfor %}</nav>
+<form method="post" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  {% for title, gid, items in groups %}
+  <fieldset class="card" id="{{ gid }}"><legend>{{ title }}</legend>
+    {% for key, label, typ, help in items %}
+    <div class="field"><label for="s-{{ key }}">{{ label }}</label>
+      {% if typ == 'textarea' %}<textarea id="s-{{ key }}" name="{{ key }}" rows="4">{{ s[key] }}</textarea>
+      {% elif typ == 'image' %}{% if s[key] %}<div class="current-img">{{ picture(s[key], '', sizes='160px', width=160, height=110) }}</div>{% endif %}<input id="s-{{ key }}" type="file" name="{{ key }}__file" accept="image/jpeg,image/png,image/webp" data-preview />
+      {% else %}<input id="s-{{ key }}" name="{{ key }}" value="{{ s[key] }}" />{% endif %}
+      {% if help %}<p class="help">{{ help }}</p>{% endif %}</div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="form-actions sticky"><button class="btn primary" type="submit">Save all settings</button></div>
+</form>
+{% endblock %}

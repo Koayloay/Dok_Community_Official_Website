@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, share, news_card %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{% if preview %}<div class="preview-bar">Preview — this {{ 'is not published yet' if item.status != 'published' else 'is how the page looks' }}. Only signed-in staff can see it.</div>{% endif %}
+<article class="section article"><div class="container-sm">
+  <header>
+    <span class="chip">{{ item.category }}</span>
+    <h1>{{ item.title }}</h1>
+    <p class="byline"><time datetime="{{ iso(item.published_at) }}">{{ fmt_date(item.published_at) }}</time>{% if item.author %} · {{ item.author }}{% endif %}</p>
+  </header>
+  {% if item.cover %}<figure class="article-cover">{{ picture(item.cover, item.cover_alt or item.title, sizes='(max-width: 800px) 100vw, 800px', eager=True) }}</figure>{% endif %}
+  {% if item.summary %}<p class="lead">{{ item.summary }}</p>{% endif %}
+  <div class="prose">{{ render_text(item.body) }}</div>
+  {{ share(share_url, item.title) }}
+</div></article>
+{% if related %}<section class="section section-alt"><div class="container"><h2 class="section-title">Related news</h2><div class="grid-3">{% for n in related %}{{ news_card(n) }}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

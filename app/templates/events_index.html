@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header, paginate, event_card %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('Mark Your Calendar', 'Community Events', 'Gatherings, celebrations, meetings and matches of Dok Community Association.') }}
+<section class="section"><div class="container">
+  <h2 class="section-title">Upcoming events</h2>
+  {% if upcoming %}<div class="grid-3">{% for e in upcoming %}{{ event_card(e) }}{% endfor %}</div>
+  {% else %}<div class="empty-state"><i class="fa-regular fa-calendar" aria-hidden="true"></i><h2>No upcoming events right now</h2><p>New events are announced here — <a href="/#newsletter">subscribe</a> to hear first.</p></div>{% endif %}
+  {% if past %}<h2 class="section-title" style="margin-top:3rem">Past events</h2><div class="grid-3">{% for e in past %}{{ event_card(e) }}{% endfor %}</div>{{ paginate(pager, 'public.events_index') }}{% endif %}
+</div></section>
+{% endblock %}

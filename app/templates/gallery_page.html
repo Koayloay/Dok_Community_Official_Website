@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, page_header %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{{ page_header('Our Community', 'Photo & Video Gallery', S.gallery_intro) }}
+<section class="section" id="gallery"><div class="container">{% include '_gallery.html' %}
+  <div class="share-note"><div class="share" role="group" aria-label="Share the gallery"><span>Share the gallery:</span>
+    <a href="https://wa.me/?text={{ (meta.canonical)|urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ meta.canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+    <button type="button" data-copy="{{ meta.canonical }}" aria-label="Copy link"><i class="fa-solid fa-link" aria-hidden="true"></i></button></div></div>
+</div></section>
+{% endblock %}

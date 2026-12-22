@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs, share, event_card %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{% if preview %}<div class="preview-bar">Preview mode — visible only to signed-in staff.</div>{% endif %}
+<article class="section article"><div class="container-sm">
+  <header>
+    <span class="chip">{{ 'Past event' if past else 'Upcoming event' }}</span>
+    <h1>{{ item.title }}</h1>
+    <ul class="event-facts">
+      <li><i class="fa-regular fa-clock" aria-hidden="true"></i> <time datetime="{{ iso(item.starts_at) }}">{{ fmt_date(item.starts_at, '%A, %d %B %Y · %H:%M') }}</time>{% if item.ends_at %} – <time datetime="{{ iso(item.ends_at) }}">{{ fmt_date(item.ends_at, '%d %B %Y · %H:%M') }}</time>{% endif %}</li>
+      {% if item.location %}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ item.location }}</li>{% endif %}
+    </ul>
+  </header>
+  {% if item.cover %}<figure class="article-cover">{{ picture(item.cover, item.cover_alt or item.title, sizes='(max-width: 800px) 100vw, 800px', eager=True) }}</figure>{% endif %}
+  {% if item.summary %}<p class="lead">{{ item.summary }}</p>{% endif %}
+  <div class="prose">{{ render_text(item.body) }}</div>
+  {% if item.registration_required and not past %}
+  <section class="register-box" id="register" aria-labelledby="reg-h">
+    <h2 id="reg-h">Register for this event</h2>
+    {% if full %}<p>Sorry — this event is full.</p>{% else %}
+    {% if spots is not none %}<p>{{ spots }} place{{ '' if spots == 1 else 's' }} remaining.</p>{% endif %}
+    <form class="stack-form" action="{{ url_for('public.event_register', slug=item.slug) }}" method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><input type="hidden" name="_ts" value="{{ form_ts() }}" />
+      <div class="hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp_extra_note" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore /></label></div>
+      <div class="field"><label for="r-name">Full name</label><input id="r-name" name="name" required maxlength="120" autocomplete="name" /></div>
+      <div class="field"><label for="r-email">E-mail</label><input id="r-email" name="email" type="email" required maxlength="254" autocomplete="email" /></div>
+      <div class="field"><label for="r-phone">Phone <span class="opt">(optional)</span></label><input id="r-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" /></div>
+      <div class="field"><label for="r-guests">Additional guests</label><input id="r-guests" name="guests" type="number" min="0" max="10" value="0" /></div>
+      <div class="field"><label for="r-notes">Notes <span class="opt">(optional)</span></label><textarea id="r-notes" name="notes" rows="3" maxlength="500"></textarea></div>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required /><span>I agree that Dok Community Association may store these details to manage event attendance. See the <a href="/privacy-policy">Privacy Policy</a>.</span></label>
+      <button class="btn btn-primary" type="submit">Register</button>
+    </form>{% endif %}
+  </section>
+  {% endif %}
+  {{ share(share_url, item.title) }}
+</div></article>
+{% if related %}<section class="section section-alt"><div class="container"><h2 class="section-title">More events</h2><div class="grid-3">{% for e in related %}{{ event_card(e) }}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

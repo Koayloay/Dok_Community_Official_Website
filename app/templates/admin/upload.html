@@ -1,0 +1,17 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Upload photos & videos{% endblock %}
+{% block body %}
+<form method="post" enctype="multipart/form-data" class="card form narrow">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  <label for="files">Photos and videos</label>
+  <input id="files" type="file" name="files" multiple required accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" data-preview />
+  <p class="help">Photos: JPEG/PNG/WebP up to {{ max_img }} MB each. Videos: MP4 or WebM up to {{ max_vid }} MB each. Files are checked by content, camera/location metadata is stripped and optimised versions are generated.</p>
+  <label for="title">Title <span class="opt">(optional — filename is used if blank)</span></label><input id="title" name="title" maxlength="140" />
+  <label for="alt">Description for screen readers <span class="opt">(optional)</span></label><input id="alt" name="alt" maxlength="200" />
+  <label for="category">Photo category</label>
+  <select id="category" name="category"><option value="community">Community</option><option value="leadership">Leadership</option><option value="culture">Culture</option><option value="football">Football</option><option value="pitch">Football page — Moments from the pitch</option></select>
+  <label class="check"><input type="checkbox" name="publish" value="1" checked /> Publish immediately (untick to save as drafts)</label>
+  <p class="help">Please make sure people shown have agreed to be photographed — see the Community Media and Photography Policy.</p>
+  <div class="form-actions"><button class="btn primary" type="submit">Upload</button><a class="btn" href="{{ url_for('admin.list_', ent='media') }}">Cancel</a></div>
+</form>
+{% endblock %}

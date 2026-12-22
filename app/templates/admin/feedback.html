@@ -1,0 +1,12 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Feedback{% endblock %}
+{% block body %}
+{% for r in rows %}
+<article class="card msg {{ r.status }}"><header><strong>{{ r.subject or 'Feedback' }}</strong> <span class="badge {{ 'draft' if r.status == 'new' else 'published' }}">{{ r.status }}</span><small>{{ r.created_at }}</small></header>
+<p class="muted">{{ r.name }}{% if r.email %} · <a href="mailto:{{ r.email }}">{{ r.email }}</a>{% endif %}</p>
+<p style="white-space:pre-wrap">{{ r.message }}</p>
+<div class="actions">
+  {% for act, lab in (('read','Mark read'),('archived','Archive'),('delete','Delete')) %}<form method="post" action="{{ url_for('admin.feedback_action', fid=r.id, action=act) }}" {% if act == 'delete' %}data-confirm="Delete this message permanently?"{% endif %}><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="{{ 'danger' if act == 'delete' }}">{{ lab }}</button></form>{% endfor %}
+</div></article>
+{% else %}<p class="muted">No feedback yet.</p>{% endfor %}
+{% endblock %}

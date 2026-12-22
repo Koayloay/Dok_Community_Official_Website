@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+<article class="section article"><div class="container-sm">
+  <h1>{{ item.title }}</h1><p class="byline">Last updated <time datetime="{{ iso(item.updated_at) }}">{{ fmt_date(item.updated_at) }}</time></p>
+  <div class="prose">{{ render_text(item.body) }}</div>
+</div></article>
+{% endblock %}

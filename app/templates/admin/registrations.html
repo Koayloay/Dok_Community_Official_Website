@@ -1,0 +1,8 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Event registrations{% endblock %}
+{% block body %}
+<div class="toolbar"><span class="muted">Personal data. Delete after the event has been concluded and reported.</span><a class="btn" href="{{ url_for('admin.registrations_export') }}">Export CSV</a></div>
+<div class="card scroll"><table class="tbl"><thead><tr><th>Event</th><th>Name</th><th>E-mail</th><th>Phone</th><th>Guests</th><th>Notes</th><th>Registered</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.event }}</td><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.phone }}</td><td>{{ r.guests }}</td><td>{{ r.notes }}</td><td>{{ r.created_at }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No registrations yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

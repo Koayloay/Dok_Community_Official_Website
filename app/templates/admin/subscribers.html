@@ -1,0 +1,9 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Subscribers{% endblock %}
+{% block body %}
+<div class="toolbar"><span class="muted">Personal data — handle in line with the Privacy Policy. Only active, consenting subscribers are exported.</span><a class="btn" href="{{ url_for('admin.subscribers_export') }}">Export CSV</a></div>
+<div class="card scroll"><table class="tbl"><thead><tr><th>E-mail</th><th>Name</th><th>Topics</th><th>Status</th><th>Consent given</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.email }}</td><td>{{ r.name }}</td><td>{{ r.topics }}</td><td><span class="badge {{ 'published' if r.status == 'active' else 'draft' }}">{{ r.status }}</span></td><td>{{ r.consent_at }}</td>
+<td><form method="post" action="{{ url_for('admin.subscriber_delete', sid=r.id) }}" data-confirm="Permanently delete this subscriber?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No subscribers yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

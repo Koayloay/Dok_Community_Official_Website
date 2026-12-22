@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}Dashboard{% endblock %} · Admin · {{ S.site_short_name }}</title>
+  <link rel="icon" type="image/png" href="{{ static_v('icons/favicon.png') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ static_v('css/admin.css') }}" />
+  <link rel="stylesheet" href="{{ static_v('css/ux.css') }}" />
+</head>
+<body class="admin{% if not current_user %} login-page{% endif %}"{% if not current_user and S.img_hero %} style="--login-bg: url('{{ media_url(S.img_hero) }}')"{% endif %}>
+  <a class="skip-link" href="#content">Skip to content</a>
+  {% if current_user %}
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">{% if S.img_logo %}<img src="{{ media_url(S.img_logo) }}" alt="" width="40" height="40" />{% endif %}<span><strong>{{ S.site_short_name }}</strong><small>Admin dashboard</small></span></a>
+    {% set is_admin = current_user.role == 'admin' %}
+    {% macro item(endpoint, icon, label, ent=None) %}{% set u = url_for(endpoint, ent=ent) if ent else url_for(endpoint) %}<a href="{{ u }}" class="{{ 'on' if request.path == u or (ent and request.path.startswith(u + '/')) }}"><i class="fa-solid {{ icon }}" aria-hidden="true"></i>{{ label }}</a>{% endmacro %}
+    <nav>
+      {{ item('admin.dashboard', 'fa-gauge', 'Overview') }}
+      <h3>Content</h3>
+      {{ item('admin.list_', 'fa-newspaper', 'News', ent='news') }}
+      {{ item('admin.list_', 'fa-calendar-days', 'Events', ent='events') }}
+      {{ item('admin.list_', 'fa-bullhorn', 'Announcements', ent='announcements') }}
+      {{ item('admin.list_', 'fa-seedling', 'Projects', ent='projects') }}
+      {{ item('admin.list_', 'fa-futbol', 'Football', ent='football') }}
+      {{ item('admin.list_', 'fa-images', 'Gallery', ent='media') }}
+      {% if is_admin %}
+      {{ item('admin.list_', 'fa-people-group', 'Leadership', ent='leaders') }}
+      {{ item('admin.list_', 'fa-person-cane', 'Community elders', ent='elders') }}
+      {{ item('admin.list_', 'fa-file-lines', 'Legal & info pages', ent='pages') }}
+      <h3>Website</h3>
+      {{ item('admin.list_', 'fa-flag', 'Banners', ent='banners') }}
+      {{ item('admin.list_', 'fa-bars', 'Navigation', ent='nav') }}
+      {{ item('admin.settings', 'fa-sliders', 'Website settings') }}
+      {{ item('admin.seo_list', 'fa-magnifying-glass-chart', 'SEO manager') }}
+      <h3>People</h3>
+      {{ item('admin.subscribers', 'fa-envelope-open-text', 'Subscribers') }}
+      {{ item('admin.feedback', 'fa-comments', 'Feedback') }}
+      {{ item('admin.registrations', 'fa-clipboard-user', 'Event registrations') }}
+      {% endif %}
+      <h3>Insights</h3>
+      {{ item('admin.analytics_view', 'fa-chart-line', 'Analytics') }}
+      {% if is_admin %}
+      <h3>System</h3>
+      {{ item('admin.system', 'fa-heart-pulse', 'System & About') }}
+      {{ item('admin.backups', 'fa-database', 'Backups') }}
+      {{ item('admin.logs', 'fa-clipboard-list', 'Activity & security logs') }}
+      {{ item('admin.users', 'fa-users-gear', 'Administrators') }}
+      {% endif %}
+    </nav>
+    <div class="side-foot"><a href="/" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View website</a></div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button type="button" class="menu-btn" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <h1>{% block heading %}{{ self.title() }}{% endblock %}</h1>
+      <div class="who"><span>{{ current_user.name }} <em>({{ current_user.role }})</em></span>
+        <a href="{{ url_for('admin.change_password') }}">Password</a>
+        <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button type="submit">Sign out</button></form></div>
+    </header>
+    <main id="content">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+      {% block body %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main id="content" class="login-wrap">{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}{% block login %}{% endblock %}</main>
+  {% endif %}
+  <script src="{{ static_v('js/admin.js') }}" defer></script>
+  <script src="{{ static_v('js/ux.js') }}" defer></script>
+</body></html>

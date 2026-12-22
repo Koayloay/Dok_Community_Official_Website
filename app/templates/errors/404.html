@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block content %}<section class="section error-page"><div class="container-sm center"><p class="error-code">404</p><h1>This page could not be found</h1><p class="lead">The page may have moved or may not exist any more. Try searching, or head back to the homepage.</p>
+<form action="{{ url_for('public.search_page') }}" method="get" role="search" class="search-form search-form-page"><label for="e-q" class="sr-only">Search</label><i class="fa-solid fa-magnifying-glass search-form-icon" aria-hidden="true"></i><input id="e-q" type="search" name="q" placeholder="Search the website…" /><button class="btn btn-primary" type="submit">Search</button></form>
+<p><a class="btn btn-gold" href="/">Go to homepage</a> <a class="btn btn-ghost" href="/news">Latest news</a></p></div></section>{% endblock %}

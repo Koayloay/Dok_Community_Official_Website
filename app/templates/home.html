@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import news_card, event_card, newsletter, feedback_form %}
+{% block content %}
+    <section class="hero" id="home">
+      <div class="hero-bg" style="--hero-image: url('{{ media_url(S.img_hero) }}')"></div>
+      <div class="hero-river-stripe"></div>
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-eyebrow">{{ S.hero_eyebrow }}</div>
+          <h1>Dok Community<br /><em>Association</em> in Uganda</h1>
+          <p class="hero-desc">{{ S.hero_desc }}</p>
+          <div class="welcome-banner">
+            <span class="welcome-label">🌿 Welcome</span>
+            <p>Welcome to <strong style="color: var(--gold-light)">{{ S.site_name }}</strong> — {{ S.hero_welcome }}</p>
+          </div>
+          <div class="hero-actions">
+            <a href="#about" class="btn btn-gold">Learn About Us</a>
+            <a href="#contact" class="btn btn-outline">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if announcements %}
+    <section class="announce-strip" aria-label="Community announcements">
+      <div class="container">
+        <h2 class="announce-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Announcements</h2>
+        <ul>
+          {% for a in announcements %}
+          <li><a href="{{ url_for('public.announcement_detail', slug=a.slug) }}">{% if a.pinned %}<i class="fa-solid fa-thumbtack" aria-hidden="true"></i> {% endif %}<strong>{{ a.title }}</strong><span>{{ excerpt(a.body, 90) }}</span></a></li>
+          {% endfor %}
+        </ul>
+        <a class="more-link-inline" href="{{ url_for('public.announcements_index') }}">All announcements →</a>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="grid-2" style="align-items: center; gap: 4rem">
+          <div class="fade-in">
+            <span class="section-eyebrow">Who We Are</span>
+            <h2 class="section-title">Dok Community Association in Uganda</h2>
+            <div class="divider"></div>
+            <p style="margin-bottom: 1rem; line-height: 1.8">{{ S.about_p1 }}</p>
+            <p style="line-height: 1.8">{{ S.about_p2 }}</p>
+          </div>
+          <div class="slide-in-right">
+            {{ picture(S.img_about, 'Dok Nyang', sizes='(max-width: 900px) 100vw, 560px', style='border-radius: var(--radius-lg); width: 100%; height: 420px; object-fit: cover; box-shadow: var(--shadow-lg);') }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Our Direction</span>
+          <h2 class="section-title">Vision, Mission &amp; Values</h2>
+          <div class="divider centered"></div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 3rem; gap: 2rem">
+          <div class="card stagger-item" style="padding: 2.5rem">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem" aria-hidden="true">🔭</div>
+            <h3 style="color: var(--green-deep); margin-bottom: 1rem">Our Vision</h3>
+            <ul style="list-style: none; padding: 0; color: var(--text-mid); line-height: 2.2; font-size: 0.95rem">
+              {% for v in lines(S.vision) %}<li style="margin-bottom: 0.5rem">✦ {{ v }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="card stagger-item" style="padding: 2.5rem">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--green-pale); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 2rem" aria-hidden="true">🎯</div>
+            <h3 style="color: var(--green-deep); margin-bottom: 1rem">Our Mission</h3>
+            <ul style="list-style: none; padding: 0; color: var(--text-mid); line-height: 2.2; font-size: 0.95rem">
+              {% for v in lines(S.mission) %}<li>✦ {{ v }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="programs">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">What We Do</span>
+          <h2 class="section-title">Our Programs</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">{{ S.programs_intro }}</p>
+        </div>
+        <div class="grid-3">
+          {% for p in projects %}
+          <div class="card stagger-item" style="padding: 2rem">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--green-pale); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1.6rem; color: var(--green-deep)" aria-hidden="true"><i class="{{ p.icon }}"></i></div>
+            <h3 style="color: var(--green-deep); margin-bottom: 0.5rem">{{ p.title }}</h3>
+            {% if p.badge %}<p style="color: var(--gold); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 0.05em">{{ p.badge }}</p>{% endif %}
+            {% if p.bullets %}
+            <ul style="list-style: none; padding: 0; color: var(--text-mid); font-size: 0.92rem; line-height: 2.2">{% for b in lines(p.bullets) %}<li>✦ {{ b }}</li>{% endfor %}</ul>
+            {% else %}
+            <p style="color: var(--text-mid); font-size: 0.92rem; line-height: 1.8">{{ p.summary }}</p>
+            {% endif %}
+            <a class="card-link" href="{{ url_for('public.project_detail', slug=p.slug) }}">Read more<span class="sr-only"> about {{ p.title }}</span> →</a>
+          </div>
+          {% endfor %}
+          <div class="card stagger-item" style="padding: 2rem; background: linear-gradient(135deg, var(--green-deep), var(--green-mid)); color: white">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1.6rem; color: var(--gold-light)" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></div>
+            <h3 style="color: var(--gold-light); margin-bottom: 0.5rem">Donate</h3>
+            <p style="color: rgba(255, 255, 255, 0.85); font-size: 0.92rem; line-height: 1.8; margin-bottom: 1rem">Support our community projects today. Donation methods:</p>
+            <ul style="list-style: none; padding: 0; color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; line-height: 2.2">
+              <li><i class="fa-solid fa-mobile-screen-button" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> Mobile Money</li>
+              <li><i class="fa-solid fa-building-columns" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> Bank Transfer</li>
+              <li><i class="fa-solid fa-globe" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> International Donations</li>
+            </ul>
+            <a href="#contact" class="btn btn-gold" style="margin-top: 1.25rem; display: inline-flex">Contact Us to Donate</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if news or events %}
+    <section class="section section-alt" id="news">
+      <div class="container">
+        {% if news %}
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Stay Informed</span>
+          <h2 class="section-title">Community News</h2>
+          <div class="divider centered"></div>
+        </div>
+        <div class="grid-3">{% for n in news %}{{ news_card(n) }}{% endfor %}</div>
+        <p class="more-link"><a href="{{ url_for('public.news_index') }}">All community news →</a></p>
+        {% endif %}
+        {% if events %}
+        <div class="section-header centered fade-in" style="margin-top: 4rem" id="events">
+          <span class="section-eyebrow">Mark Your Calendar</span>
+          <h2 class="section-title">Upcoming Events</h2>
+          <div class="divider centered"></div>
+        </div>
+        <div class="grid-3">{% for e in events %}{{ event_card(e) }}{% endfor %}</div>
+        <p class="more-link"><a href="{{ url_for('public.events_index') }}">All events →</a></p>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section section-alt" id="football">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Community Football</span>
+          <h2 class="section-title">{{ S.fb_title }}</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">{{ S.fb_intro }}</p>
+        </div>
+        {% with updates=football_updates, pitch=pitch, show_all_link=True %}{% include '_football.html' %}{% endwith %}
+      </div>
+    </section>
+
+    <section class="section section-alt" id="leadership">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Our People</span>
+          <h2 class="section-title">Leadership</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">{{ S.leadership_intro }}</p>
+        </div>
+        {% include '_leadership.html' %}
+      </div>
+    </section>
+
+    <section class="section" id="elders">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Our Elders</span>
+          <h2 class="section-title">Our Community Elders</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">The elders of our community.</p>
+        </div>
+        {% include '_elders.html' %}
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Our Community</span>
+          <h2 class="section-title">Gallery</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">{{ S.gallery_intro }}</p>
+        </div>
+        {% include '_gallery.html' %}
+      </div>
+    </section>
+
+    <div class="cta-banner">
+      <div class="container">
+        <span class="section-eyebrow" style="color: var(--gold-light)">Support Our Work</span>
+        <h2>Support Our Community Projects Today</h2>
+        <p>Together we can build a united, empowered, and prosperous Dok community in Uganda.</p>
+        <div class="cta-actions">
+          <a href="#contact" class="btn btn-gold">Donate Now</a>
+          <a href="#contact" class="btn btn-outline">Get in Touch</a>
+        </div>
+      </div>
+    </div>
+
+    {% if S.show_newsletter == '1' %}
+    <section class="section" id="newsletter">
+      <div class="container">
+        <div class="newsletter-box fade-in">
+          <div>
+            <span class="section-eyebrow">Stay Connected</span>
+            <h2 class="section-title">Get community updates</h2>
+            <div class="divider"></div>
+            <p>Subscribe to hear about news, events and announcements from Dok Community Association. We respect your privacy and you can unsubscribe at any time.</p>
+          </div>
+          {{ newsletter('/#newsletter') }}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <div class="section-header centered fade-in">
+          <span class="section-eyebrow">Reach Us</span>
+          <h2 class="section-title">Contact Us</h2>
+          <div class="divider centered"></div>
+          <p class="section-subtitle">{{ S.contact_intro }}</p>
+        </div>
+        <div style="max-width: 700px; margin: 0 auto">
+          <div class="contact-info-card fade-in">
+            <h3 style="margin-bottom: 1.5rem">Get in Touch</h3>
+            <div class="contact-item">
+              <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></div>
+              <div><strong>Location</strong><span>{{ S.address }}</span></div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg></div>
+              <div><strong>Email</strong><span><a href="mailto:{{ S.contact_email }}" style="color: var(--gold-light)">{{ S.contact_email }}</a></span></div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.64 3.21 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg></div>
+              <div><strong>Phone</strong><span><a href="tel:{{ S.contact_phone|replace(' ', '') }}" style="color: var(--gold-light)">{{ S.contact_phone }}</a></span></div>
+            </div>
+            {% if S.whatsapp_number %}
+            <a href="https://wa.me/{{ S.whatsapp_number }}" target="_blank" rel="noopener" class="whatsapp-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" /></svg>
+              Chat on WhatsApp
+            </a>
+            {% endif %}
+            <div style="margin-top: 2.5rem; padding: 2rem; background: rgba(255, 255, 255, 0.06); border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.1)">
+              <h4 style="color: var(--gold-light); margin-bottom: 1rem"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> Donate — Support Our Projects</h4>
+              <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 1rem; font-size: 0.92rem">{{ S.donate_intro }}</p>
+              <ul style="list-style: none; padding: 0; color: rgba(255, 255, 255, 0.75); line-height: 2.4; font-size: 0.92rem">
+                <li><i class="fa-solid fa-mobile-screen-button" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> Mobile Money</li>
+                <li><i class="fa-solid fa-building-columns" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> Bank Transfer</li>
+                <li><i class="fa-solid fa-globe" style="width: 1.2em; color: var(--gold-light)" aria-hidden="true"></i> International Donations</li>
+              </ul>
+            </div>
+            <div class="social-links">
+              {% if S.facebook_url %}<a href="{{ S.facebook_url }}" class="social-link" aria-label="Facebook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>{% endif %}
+              {% if S.youtube_url %}<a href="{{ S.youtube_url }}" class="social-link" aria-label="YouTube" target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>{% endif %}
+              {% if S.x_url %}<a href="{{ S.x_url }}" class="social-link" aria-label="X (Twitter)" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>{% endif %}
+            </div>
+          </div>
+          <div class="feedback-box fade-in">
+            <h3>Send us feedback</h3>
+            <p>Questions, suggestions or a photo you would like to share? Write to us below.</p>
+            {{ feedback_form('/#contact') }}
+          </div>
+          <div style="margin-top: 2.5rem; border-radius: var(--radius-md); overflow: hidden; border: 2px solid var(--border)" class="fade-in">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255282.35831928706!2d32.4580193!3d0.3475961!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x177dbc0f8c1cb0ef%3A0x86ac3ed8d5aa6df8!2sKampala%2C%20Uganda!5e0!3m2!1sen!2sug!4v1700000000000" width="100%" height="300" style="border: 0; display: block" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Dok Community Association – Kampala, Uganda"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+{% endblock %}

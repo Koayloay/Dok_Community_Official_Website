@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+<article class="section article"><div class="container-sm">
+  <h1>Website credits</h1>
+  <div class="prose">
+    <p>This website was designed and developed by <strong>{{ developer_name }}</strong> for Dok Community Association in Uganda.</p>
+    <p>The website's content, name, logo, photographs, leadership information and all organisational details belong to Dok Community Association in Uganda and are managed by its administrators.</p>
+    <p>Developer attribution is kept separate from the Association's ownership and official information.</p>
+  </div>
+</div></article>
+{% endblock %}

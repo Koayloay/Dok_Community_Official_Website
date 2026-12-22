@@ -1,0 +1,18 @@
+{% if elders %}
+<div class="grid-3 elders-grid" style="gap: 1.5rem">
+  {% for e in elders %}
+  <article class="team-card elder-card stagger-item" id="elder-{{ e.id }}">
+    {% if e.photo %}
+    <div class="team-avatar-wrap elder-photo">{{ picture(e.photo, 'Elder ' ~ e.name, sizes='140px', width=140, height=140) }}</div>
+    {% else %}
+    <div class="team-avatar-wrap elder-photo"><span class="team-avatar-placeholder-icon" aria-hidden="true">{{ e.name.replace('Mr. ','').replace('Ms. ','').replace('Mrs. ','')[:1] }}</span></div>
+    {% endif %}
+    {% if e.title %}<div class="team-role elder-role">{{ e.title }}</div>{% endif %}
+    <h4 class="team-name">{{ e.name }}</h4>
+    {% if e.bio %}<p class="team-bio">{{ e.bio }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="board-empty">Elders will be added here soon.</p>
+{% endif %}

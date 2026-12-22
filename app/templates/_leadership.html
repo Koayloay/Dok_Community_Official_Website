@@ -1,0 +1,34 @@
+<nav class="board-tabs" aria-label="Boards">
+  {% for b in boards %}<a href="#board-{{ b.key }}">{{ b.title }}</a>{% endfor %}
+</nav>
+{% for b in boards %}
+<section class="board" id="board-{{ b.key }}" aria-labelledby="board-{{ b.key }}-h">
+  <header class="board-head">
+    <h3 id="board-{{ b.key }}-h">{{ b.title }}</h3>
+    <p>{{ b.intro }}</p>
+  </header>
+  {% if b.members %}
+<div class="grid-3" style="gap: 1.5rem">
+  {% for l in b.members %}
+  <div class="team-card stagger-item" id="leader-{{ l.id }}"{% if l.wide %} style="grid-column: span 2"{% endif %}>
+    {% if l.photo and l.wide %}
+    <div class="team-group-photo" style="border-color: {{ l.accent }}">{{ picture(l.photo, l.role ~ ': members of the ' ~ l.role ~ ' standing together', sizes='(max-width: 700px) 92vw, 640px', width=1080, height=719) }}</div>
+    {% elif l.photo %}
+    <div class="team-avatar-wrap" style="border-color: {{ l.accent }}">{{ picture(l.photo, l.role ~ ': ' ~ l.name, sizes='110px', width=110, height=110) }}</div>
+    {% elif l.wide %}
+    <div class="team-avatar-wrap" style="border-color: {{ l.accent }}; background: linear-gradient(135deg, {{ l.accent }}, #134e4a)"><span class="team-avatar-placeholder-icon" aria-hidden="true">⭐</span></div>
+    {% else %}
+    <div class="team-avatar-wrap" style="border-color: {{ l.accent }}"><span class="team-avatar-placeholder-icon" aria-hidden="true">{{ l.name.replace('Mr. ','').replace('Ms. ','')[:1] }}</span></div>
+    {% endif %}
+    <div class="team-role"{% if l.role_bg %} style="background: {{ l.role_bg }}; color: {{ l.role_color or l.accent }}"{% endif %}>{{ l.role }}</div>
+    <h4 class="team-name">{{ l.name }}</h4>
+    {% if l.term %}<p class="team-term">{{ l.term }}</p>{% endif %}
+    {% if l.bio %}<p class="team-bio">{{ l.bio }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+  {% else %}
+  <p class="board-empty">No members have been added to the {{ b.title }} yet.</p>
+  {% endif %}
+</section>
+{% endfor %}

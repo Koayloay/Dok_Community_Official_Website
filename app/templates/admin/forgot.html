@@ -1,0 +1,20 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Forgot password{% endblock %}
+{% block login %}
+<form class="login-card" method="post" autocomplete="on">
+  {% if S.img_logo %}<img src="{{ media_url(S.img_logo) }}" alt="" width="72" height="72" />{% endif %}
+  <h1>Forgot password?</h1>
+  {% if sent %}
+  <p>If that e-mail belongs to an administrator account, a reset link is on its way. It works once and expires in 60 minutes.</p>
+  {% if not mail_ready %}<p class="notice">This server cannot send e-mail yet. Ask the person who manages the website to run:<br><code>python manage.py reset-password --email you@example.com</code>{% if dev %}<br><br><strong>Testing on your own computer?</strong> The reset link was printed in the terminal window that is running the site — copy it into your browser.{% endif %}</p>{% endif %}
+  <a class="btn primary" href="{{ url_for('admin.login') }}">Back to sign in</a>
+  {% else %}
+  <p>Enter your administrator e-mail and we will send you a link to choose a new password.</p>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+  <label for="email">E-mail</label><input id="email" name="email" type="email" required autocomplete="username" autofocus />
+  <button type="submit" class="btn primary">Send reset link</button>
+  {% if not mail_ready %}<small>E-mail sending is not set up on this server. If no message arrives, ask the website manager to run <code>python manage.py reset-password</code>.</small>{% endif %}
+  <a class="muted-link" href="{{ url_for('admin.login') }}">Back to sign in</a>
+  {% endif %}
+</form>
+{% endblock %}

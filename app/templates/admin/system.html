@@ -1,0 +1,30 @@
+{% extends 'admin/layout.html' %}
+{% block title %}System & About{% endblock %}
+{% block body %}
+{% macro mb(n) %}{{ '%.1f'|format(n/1048576) }} MB{% endmacro %}
+<div class="two">
+<section class="card"><h2>System health</h2><table class="tbl kv"><tbody>
+<tr><th>Database integrity</th><td><span class="badge {{ 'published' if info.integrity == 'ok' else 'draft' }}">{{ info.integrity }}</span></td></tr>
+<tr><th>Last backup</th><td>{% if info.backup_age_h is none %}<span class="badge draft">never</span>{% else %}<span class="badge {{ 'published' if info.backup_age_h < 48 else 'draft' }}">{{ info.backup_age_h|round|int }} hours ago</span>{% endif %} ({{ info.backups }} stored)</td></tr>
+<tr><th>Errors (24 h)</th><td>{{ info.errors_24h }}</td></tr>
+<tr><th>Failed sign-ins (24 h)</th><td>{{ info.failed_logins_24h }}</td></tr>
+<tr><th>Maintenance mode</th><td>{{ 'ON' if info.maintenance else 'off' }} <form class="inline" method="post" action="{{ url_for('admin.maintenance') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="btn small">Turn {{ 'off' if info.maintenance else 'on' }}</button></form></td></tr>
+<tr><th>Secure cookies (HTTPS)</th><td>{{ 'yes' if info.secure_cookies else 'NO — enable DOK_SECURE_COOKIES behind HTTPS' }}</td></tr>
+<tr><th>E-mail (SMTP)</th><td>{% if info.smtp %}<span class="badge published">configured</span> <form class="inline" method="post" action="{{ url_for('admin.test_email') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="btn small">Send me a test e-mail</button></form>{% else %}<span class="badge draft">not set up</span> password reset links cannot be e-mailed yet{% endif %}</td></tr>
+<tr><th>Search index</th><td><form class="inline" method="post" action="{{ url_for('admin.reindex') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="btn small">Rebuild index</button></form></td></tr></tbody></table></section>
+<section class="card"><h2>Media storage</h2><table class="tbl kv"><tbody>
+<tr><th>Uploads folder</th><td>{{ mb(info.uploads_bytes) }}</td></tr><tr><th>Database</th><td>{{ mb(info.db_bytes) }}</td></tr>
+<tr><th>Photos / videos</th><td>{{ info.media_photos }} / {{ info.media_videos }}</td></tr>
+<tr><th>Disk free</th><td>{{ '%.1f'|format(info.disk_free/1073741824) }} GB of {{ '%.1f'|format(info.disk_total/1073741824) }} GB</td></tr>
+<tr><th>Video poster frames</th><td>{{ 'ffmpeg available' if info.ffmpeg else 'ffmpeg not installed (optional)' }}</td></tr></tbody></table>
+<div class="meter" role="img" aria-label="Disk used"><span style="width:{{ ((1 - info.disk_free/info.disk_total)*100)|round }}%"></span></div></section>
+</div>
+<section class="card"><h2>About this website</h2>
+<table class="tbl kv"><tbody>
+<tr><th>Website</th><td>{{ S.site_name }}</td></tr>
+<tr><th>Platform version</th><td>{{ app_version }} · Python {{ info.python }} · Flask {{ info.flask }} · SQLite {{ info.sqlite }} · {{ info.env }}</td></tr>
+<tr><th>Developer / website author</th><td><strong>{{ developer }}</strong></td></tr>
+<tr><th>Developer portfolio</th><td>{% if dev_url %}<a href="{{ dev_url }}" target="_blank" rel="noopener">{{ dev_url }}</a>{% else %}<span class="muted">Not set yet — add it under Website settings → Developer credit.</span>{% endif %}</td></tr>
+<tr><th>Public credit</th><td>“Designed &amp; Developed by {{ developer }}” (website footer)</td></tr></tbody></table>
+<p class="muted">The developer credit is kept separate from the Association's ownership, leadership and official organisational information.</p></section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% macro breadcrumbs(crumbs) %}
+{% if crumbs and crumbs|length > 1 %}
+<nav class="breadcrumbs" aria-label="Breadcrumb"><div class="container"><ol>
+  {% for name, path in crumbs %}
+  <li>{% if loop.last %}<span aria-current="page">{{ name }}</span>{% else %}<a href="{{ path }}">{{ name }}</a>{% endif %}</li>
+  {% endfor %}
+</ol></div></nav>
+{% endif %}
+{% endmacro %}
+
+{% macro page_header(eyebrow, title, subtitle='') %}
+<header class="page-hero"><div class="container">
+  <span class="section-eyebrow">{{ eyebrow }}</span>
+  <h1>{{ title }}</h1>
+  <div class="divider"></div>
+  {% if subtitle %}<p class="section-subtitle">{{ subtitle }}</p>{% endif %}
+</div></header>
+{% endmacro %}
+
+{% macro paginate(p, endpoint, params={}) %}
+{% if p.pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if p.page > 1 %}<a class="pager-btn" rel="prev" href="{{ url_for(endpoint, page=p.page-1, **params) }}">← Previous</a>{% endif %}
+  {% for n in range(1, p.pages + 1) %}
+    {% if n == p.page %}<span class="pager-btn current" aria-current="page">{{ n }}</span>
+    {% elif n <= 2 or n > p.pages - 2 or (n - p.page)|abs <= 1 %}<a class="pager-btn" href="{{ url_for(endpoint, page=n, **params) }}">{{ n }}</a>
+    {% elif (n - p.page)|abs == 2 %}<span class="pager-gap">…</span>{% endif %}
+  {% endfor %}
+  {% if p.page < p.pages %}<a class="pager-btn" rel="next" href="{{ url_for(endpoint, page=p.page+1, **params) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro news_card(n) %}
+<article class="card news-card">
+  <a href="{{ url_for('public.news_detail', slug=n.slug) }}" class="news-card-media" tabindex="-1" aria-hidden="true">
+    {% if n.cover %}{{ picture(n.cover, '', sizes='(max-width: 700px) 100vw, 380px') }}{% else %}<span class="media-fallback"><i class="fa-solid fa-newspaper"></i></span>{% endif %}
+  </a>
+  <div class="news-card-body">
+    <span class="chip">{{ n.category }}</span>
+    <h3><a href="{{ url_for('public.news_detail', slug=n.slug) }}">{{ n.title }}</a></h3>
+    <p>{{ n.summary or excerpt(n.body, 130) }}</p>
+    <time datetime="{{ iso(n.published_at) }}">{{ fmt_date(n.published_at) }}</time>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro event_card(e) %}
+{% set d = e.starts_at[:10] %}
+<article class="card event-card">
+  <div class="event-date" aria-hidden="true"><strong>{{ fmt_date(e.starts_at, '%d') }}</strong><span>{{ fmt_date(e.starts_at, '%b') }}</span></div>
+  <div class="event-card-body">
+    <h3><a href="{{ url_for('public.event_detail', slug=e.slug) }}">{{ e.title }}</a></h3>
+    <p class="event-meta"><i class="fa-regular fa-clock" aria-hidden="true"></i> <time datetime="{{ iso(e.starts_at) }}">{{ fmt_date(e.starts_at, '%A, %d %B %Y · %H:%M') }}</time></p>
+    {% if e.location %}<p class="event-meta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ e.location }}</p>{% endif %}
+    <p>{{ e.summary or excerpt(e.body, 110) }}</p>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro share(url, title) %}
+<div class="share" role="group" aria-label="Share this page">
+  <span>Share:</span>
+  <a href="https://wa.me/?text={{ (title ~ ' ' ~ url)|urlencode }}" target="_blank" rel="noopener" data-share="whatsapp" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}" target="_blank" rel="noopener" data-share="facebook" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+  <a href="https://twitter.com/intent/tweet?text={{ title|urlencode }}&url={{ url|urlencode }}" target="_blank" rel="noopener" data-share="x" aria-label="Share on X"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+  <a href="mailto:?subject={{ title|urlencode }}&body={{ url|urlencode }}" data-share="email" aria-label="Share by e-mail"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+  <button type="button" data-copy="{{ url }}" aria-label="Copy link"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
+</div>
+{% endmacro %}
+
+{% macro newsletter(next='/#newsletter') %}
+<form class="stack-form" action="{{ url_for('public.subscribe') }}" method="post" id="newsletter-form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><input type="hidden" name="_ts" value="{{ form_ts() }}" /><input type="hidden" name="next" value="{{ next }}" />
+  <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp_extra_note" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore /></label></div>
+  <div class="field"><label for="nl-name">Your name <span class="opt">(optional)</span></label><input id="nl-name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
+  <div class="field"><label for="nl-email">E-mail address</label><input id="nl-email" name="email" type="email" required autocomplete="email" maxlength="254" /></div>
+  <fieldset class="field checks"><legend>I would like to receive</legend>
+    <label><input type="checkbox" name="topics" value="newsletter" checked /> Community newsletter</label>
+    <label><input type="checkbox" name="topics" value="announcements" checked /> Announcements</label>
+  </fieldset>
+  <label class="consent"><input type="checkbox" name="consent" value="1" required /><span>I agree that Dok Community Association may store my e-mail address to send me the updates selected above. I can unsubscribe at any time. See the <a href="/privacy-policy">Privacy Policy</a>.</span></label>
+  <button type="submit" class="btn btn-gold">Subscribe</button>
+</form>
+{% endmacro %}
+
+{% macro feedback_form(next='/#contact') %}
+<form class="stack-form" action="{{ url_for('public.feedback') }}" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><input type="hidden" name="_ts" value="{{ form_ts() }}" /><input type="hidden" name="next" value="{{ next }}" />
+  <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp_extra_note" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore /></label></div>
+  <div class="field"><label for="fb-name">Your name</label><input id="fb-name" name="name" type="text" required maxlength="120" autocomplete="name" /></div>
+  <div class="field"><label for="fb-email">E-mail <span class="opt">(optional — only if you want a reply)</span></label><input id="fb-email" name="email" type="email" maxlength="254" autocomplete="email" /></div>
+  <div class="field"><label for="fb-subject">Subject</label>
+    <select id="fb-subject" name="subject"><option>General feedback</option><option>Suggestion</option><option>Question about membership</option><option>Photo or media request</option><option>Privacy request</option></select></div>
+  <div class="field"><label for="fb-message">Message</label><textarea id="fb-message" name="message" rows="5" required minlength="5" maxlength="3000"></textarea></div>
+  <label class="consent"><input type="checkbox" name="consent" value="1" required /><span>I agree that Dok Community Association may store this message and my details to respond. See the <a href="/privacy-policy">Privacy Policy</a>.</span></label>
+  <button type="submit" class="btn btn-primary">Send message</button>
+</form>
+{% endmacro %}

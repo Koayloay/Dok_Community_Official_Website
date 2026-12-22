@@ -1,0 +1,4 @@
+# crontab -e  (as the "dok" user)
+0 2 * * *  cd /srv/dok_platform && ./venv/bin/python manage.py backup >> instance/logs/backup.log 2>&1
+# Also copy uploads (photos/videos) off the server nightly, e.g.:
+30 2 * * * rsync -a --delete /srv/dok_platform/instance/uploads/ /mnt/backup/dok-uploads/

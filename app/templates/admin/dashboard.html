@@ -1,0 +1,26 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+{% if maint %}<div class="flash error">Maintenance mode is ON — visitors cannot see the website. {% if current_user.role == 'admin' %}<form method="post" action="{{ url_for('admin.maintenance') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button class="btn small">Turn off</button></form>{% endif %}</div>{% endif %}
+<section aria-labelledby="h-pub"><h2 id="h-pub">Content publication overview</h2>
+<div class="tiles">
+  {% for o in overview %}<a class="tile" href="{{ url_for('admin.list_', ent=o.key) }}"><i class="fa-solid {{ o.icon }}" aria-hidden="true"></i><strong>{{ o.published }}</strong><span>{{ o.label }} published</span>{% if o.drafts %}<em>{{ o.drafts }} draft{{ '' if o.drafts == 1 else 's' }}</em>{% endif %}</a>{% endfor %}
+</div></section>
+{% if stats %}<section><h2>Needs attention</h2><div class="tiles">
+  <a class="tile" href="{{ url_for('admin.subscribers') }}"><i class="fa-solid fa-envelope-open-text"></i><strong>{{ stats.subscribers }}</strong><span>Active subscribers</span></a>
+  <a class="tile" href="{{ url_for('admin.feedback') }}"><i class="fa-solid fa-comments"></i><strong>{{ stats.feedback }}</strong><span>New feedback messages</span></a>
+  <a class="tile" href="{{ url_for('admin.registrations') }}"><i class="fa-solid fa-clipboard-user"></i><strong>{{ stats.regs }}</strong><span>Event registrations</span></a>
+  <a class="tile {{ 'warn' if stats.errors }}" href="{{ url_for('admin.logs') }}"><i class="fa-solid fa-triangle-exclamation"></i><strong>{{ stats.errors }}</strong><span>Errors in last 7 days</span></a>
+</div></section>{% endif %}
+<div class="two">
+<section class="card"><h2>Visits — last 7 days</h2><p class="big">{{ a.views }} <small>page views</small> · {{ a.visitors }} <small>unique visitors</small></p>
+  <a href="{{ url_for('admin.analytics_view') }}">Open analytics →</a></section>
+<section class="card"><h2>Scheduled to publish</h2>{% if scheduled %}<ul class="plain">{% for s in scheduled %}<li>{{ s.title }} <em>{{ s.published_at[:16] }}</em></li>{% endfor %}</ul>{% else %}<p class="muted">Nothing scheduled.</p>{% endif %}</section>
+</div>
+{% if recent %}<section class="card"><h2>Recent administrator activity</h2><table class="tbl"><tbody>{% for r in recent %}<tr><td>{{ r.ts }}</td><td>{{ r.user_email }}</td><td>{{ r.action }}</td><td>{{ r.target }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+<section class="card"><h2>Quick actions</h2><p>
+  <a class="btn" href="{{ url_for('admin.edit', ent='news') }}">+ News article</a>
+  <a class="btn" href="{{ url_for('admin.edit', ent='events') }}">+ Event</a>
+  <a class="btn" href="{{ url_for('admin.edit', ent='announcements') }}">+ Announcement</a>
+  <a class="btn" href="{{ url_for('admin.media_upload') }}">+ Upload photos / videos</a></p></section>
+{% endblock %}

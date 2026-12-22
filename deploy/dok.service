@@ -1,0 +1,18 @@
+# /etc/systemd/system/dok.service
+# The app reads /srv/dok_platform/.env by itself, so no EnvironmentFile is needed.
+[Unit]
+Description=DOK Community Association website
+After=network.target
+
+[Service]
+User=dok
+Group=dok
+WorkingDirectory=/srv/dok_platform
+ExecStart=/srv/dok_platform/venv/bin/gunicorn -w 3 --timeout 120 -b 127.0.0.1:8000 wsgi:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

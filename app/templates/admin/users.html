@@ -1,0 +1,13 @@
+{% extends 'admin/layout.html' %}
+{% block title %}Administrators{% endblock %}
+{% block body %}
+<div class="card scroll"><table class="tbl"><thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td><span class="badge {{ 'published' if u.active else 'draft' }}">{{ 'active' if u.active else 'disabled' }}</span></td><td>{{ u.last_login or 'never' }}</td>
+<td class="actions">{% if u.id != current_user.id %}<form method="post" action="{{ url_for('admin.user_action', uid=u.id, action=('deactivate' if u.active else 'activate')) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><button>{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}
+<form method="post" action="{{ url_for('admin.user_action', uid=u.id, action='reset') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}" /><label class="sr-only" for="pw{{ u.id }}">New password for {{ u.name }}</label><input id="pw{{ u.id }}" name="password" type="password" placeholder="New password" minlength="10" required autocomplete="new-password" /><button>Reset</button></form></td></tr>{% endfor %}</tbody></table></div>
+<form method="post" class="card form narrow"><h2>Add a user</h2><input type="hidden" name="_csrf" value="{{ csrf_token() }}" />
+<label for="u-name">Name</label><input id="u-name" name="name" required /><label for="u-email">E-mail</label><input id="u-email" name="email" type="email" required />
+<label for="u-role">Role</label><select id="u-role" name="role"><option value="editor">Editor — news, events, announcements, projects, football, gallery</option><option value="admin">Administrator — everything</option></select>
+<label for="u-pw">Temporary password</label><input id="u-pw" name="password" type="password" required minlength="10" autocomplete="new-password" /><p class="help">At least 10 characters, upper and lower case and a number.</p>
+<button class="btn primary">Create user</button></form>
+{% endblock %}

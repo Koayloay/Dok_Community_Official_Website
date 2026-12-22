@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs %}
+{% block content %}
+{{ breadcrumbs(crumbs) }}
+{% if preview %}<div class="preview-bar">Preview mode — visible only to signed-in staff.</div>{% endif %}
+<article class="section article"><div class="container-sm">
+  <span class="chip"><i class="{{ item.icon }}" aria-hidden="true"></i> Project</span>
+  <h1>{{ item.title }}</h1>{% if item.badge %}<p class="byline" style="color:var(--gold);font-weight:700">{{ item.badge }}</p>{% endif %}
+  {% if item.cover %}<figure class="article-cover">{{ picture(item.cover, item.cover_alt or item.title, sizes='(max-width: 800px) 100vw, 800px', eager=True) }}</figure>{% endif %}
+  <p class="lead">{{ item.summary }}</p>
+  {% if item.bullets %}<ul class="prose-list">{% for b in lines(item.bullets) %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  <div class="prose">{{ render_text(item.body if item.body != item.summary else '') }}</div>
+  <p><a class="btn btn-primary" href="/#contact">Get involved</a></p>
+</div></article>
+{% if others %}<section class="section section-alt"><div class="container"><h2 class="section-title">Other programs</h2><div class="grid-3">{% for p in others %}<div class="card" style="padding:1.5rem"><h3 style="font-size:1.15rem"><a href="{{ url_for('public.project_detail', slug=p.slug) }}">{{ p.title }}</a></h3><p style="font-size:.9rem">{{ p.summary }}</p></div>{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

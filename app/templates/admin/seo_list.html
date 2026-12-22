@@ -1,0 +1,11 @@
+{% extends 'admin/layout.html' %}
+{% block title %}SEO manager{% endblock %}
+{% block body %}
+<p class="muted">Control the page title, search-engine description, social-sharing image and indexing for each page. Leave blank to use the automatic defaults. Search rankings are never guaranteed — this builds the technical foundation.</p>
+<div class="card scroll"><table class="tbl"><thead><tr><th>Group</th><th>Page</th><th>Title shown in search</th><th>Description</th><th></th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.group }}</td><td><a href="{{ i.path }}" target="_blank" rel="noopener">{{ i.label|truncate(40) }}</a></td>
+<td>{{ i.title|truncate(60) }}{% if i.custom %} <span class="badge published">custom</span>{% endif %}{% if i.noindex %} <span class="badge draft">noindex</span>{% endif %}</td>
+<td class="{{ 'warn-text' if not i.desc }}">{{ (i.desc or 'Missing — add one')|truncate(80) }}</td>
+<td><a class="btn small" href="{{ url_for('admin.seo_edit', scope=i.scope, ref=i.ref) }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
